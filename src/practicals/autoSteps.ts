@@ -92,7 +92,7 @@ const testRth: AutoAction[] = [
   { do: 'set', mains: false, knobs: { K1: 0 } },
   unplug('Ap', 'An', 'L1', 'L2', 'outP', 'outN'),
   add(['inP', 'inN'], ['outP', 'Ap'], ['An', 'A'], ['outN', 'B'], ['Vp', 'A'], ['Vn', 'B']),
-  { do: 'set', mains: true, knobs: { K1: 1.5 }, ranges: { VM: 0 } },
+  { do: 'set', mains: true, knobs: { K1: 1.5 }, ranges: { VM: 1 } },
   rec,
 ];
 
@@ -100,7 +100,7 @@ const THEVENIN: AutoAction[][] = [
   [add(['outP', 'inP'], ['outN', 'inN'])],
   [
     add(['Vp', 'A'], ['Vn', 'B']),
-    { do: 'set', mains: true, ranges: { VM: 0 } },
+    { do: 'set', mains: true, ranges: { VM: 1 } },
     { do: 'seek', knob: 'K1', meter: 'VM', target: 1.05 },
     rec,
   ],
@@ -118,11 +118,11 @@ const THEVENIN: AutoAction[][] = [
 
 const NORTON: AutoAction[][] = [
   [add(['outP', 'inP'], ['outN', 'inN'])],
-  [add(['Vp', 'inP'], ['Vn', 'inN']), { do: 'set', mains: true, knobs: { K1: 10 }, ranges: { VM: 1 } }, rec],
+  [add(['Vp', 'inP'], ['Vn', 'inN']), { do: 'set', mains: true, knobs: { K1: 10 }, ranges: { VM: 0 } }, rec],
   [
     unplug('Vp', 'Vn'),
     add(...loadOnNetwork, ['Vp', 'A'], ['Vn', 'B']),
-    { do: 'set', knobs: { KRL: 200 }, ranges: { VM: 0 } },
+    { do: 'set', knobs: { KRL: 200 }, ranges: { VM: 1 } },
     rec,
   ],
   [unplug('Ap', 'An', 'L1', 'L2'), add(['Ap', 'A'], ['An', 'B']), rec],

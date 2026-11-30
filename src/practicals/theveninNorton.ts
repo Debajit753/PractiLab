@@ -39,7 +39,7 @@ const networkSteps: StepDef[] = [
     hint: ['outP', 'inP', 'outN', 'inN'],
   },
   {
-    text: 'Put the voltmeter across INPUT + and INPUT − and switch it to its 12 V range. Switch mains ON, turn SET VOLTS to about 10 V and record Vs.',
+    text: 'Put the voltmeter across INPUT + and INPUT − (it starts on its 0-12 V range). Switch mains ON, turn SET VOLTS to about 10 V and record Vs.',
     check: ({ rows }) => has(rows, 'Vs'),
     hint: ['Vp', 'inP', 'Vn', 'inN'],
   },
@@ -70,7 +70,7 @@ const networkIL = (r: Row, rows: Row[]) => {
 const theveninSteps: StepDef[] = [
   networkSteps[0],
   {
-    text: `Put the voltmeter across A and B (no load) on its 2 V range. Switch mains ON and turn SET VOLTS until the voltmeter reads Vth = 1.05 V (as in the lab record; about ${VS_REC.toFixed(2)} V on the supply). Record Vth.`,
+    text: `Put the voltmeter across A and B (no load) and switch it to its 2 V range for a finer reading. Switch mains ON and turn SET VOLTS until the voltmeter reads Vth = 1.05 V (as in the lab record; about ${VS_REC.toFixed(2)} V on the supply). Record Vth.`,
     check: ({ rows }) => has(rows, 'Vth'),
     hint: ['Vp', 'A', 'Vn', 'B'],
     hintText: 'Hold Shift with the arrow keys or scroll wheel for fine steps of the knob.',

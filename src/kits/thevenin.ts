@@ -183,7 +183,7 @@ export const theveninKit: KitDef = {
     { kind: 'mA', x: 1196, y: RT },
   ],
   meters: [
-    { id: 'VM', kind: 'V', cx: 345, cy: 262, plus: 'Vp', minus: 'Vn', ranges: [range(2, 'V', 4, 10), range(12, 'V', 6, 10)] },
+    { id: 'VM', kind: 'V', cx: 345, cy: 262, plus: 'Vp', minus: 'Vn', ranges: [range(12, 'V', 6, 10), range(2, 'V', 4, 10)] },
     { id: 'AM', kind: 'A', cx: 1112, cy: 262, plus: 'Ap', minus: 'An', ranges: [range(30, 'mA', 6, 10)] },
   ],
   knobs: [
