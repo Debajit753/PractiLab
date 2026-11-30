@@ -88,10 +88,12 @@ describe("Thevenin's trainer (college layout)", () => {
       ['An', 'M2'],
       ['L1', 'RLx2'],
       ['L2', 'RLy2'],
+      ['outP', 'VTHp'],
+      ['outN', 'VTHn'],
       ['Vp', 'VTHp'],
       ['Vn', 'VTHn'],
     ];
-    const eq = analyze(theveninKit, wiresFrom(eqWires), ctl(0, 1500, { KVTH: th.vth, KRTH: th.rth }));
+    const eq = analyze(theveninKit, wiresFrom(eqWires), ctl(th.vth, 1500, { KRTH: th.rth }));
     expect(eq.readings.AM.measurement?.key).toBe('ILe');
     expect(eq.readings.VM.measurement?.key).toBe('Veq');
     within(eq.readings.VM.si, th.vth, 0.5);
@@ -100,9 +102,25 @@ describe("Thevenin's trainer (college layout)", () => {
 
   it('does not identify any reading while RL joins the network to the equivalent circuit', () => {
     const joined: [string, string][] = [...theveninKit.solution, ['Aeq', 'Ap'], ['L2', 'RLy2']];
-    const a = analyze(theveninKit, wiresFrom(joined), ctl(VS_REC, 17, { KVTH: 1.05, KRTH: 215 }));
+    const a = analyze(theveninKit, wiresFrom(joined), ctl(VS_REC, 17, { KRTH: 215 }));
     expect(a.readings.AM.measurement).toBeNull();
     expect(a.readings.VM.measurement).toBeNull();
+  });
+
+  it('feeding DC OUTPUT into the VTH sockets (the real-kit way) does not blow the fuse', () => {
+    const a = analyze(
+      theveninKit,
+      wiresFrom([
+        ['outP', 'VTHp'],
+        ['outN', 'VTHn'],
+        ['Aeq', 'Ap'],
+        ['An', 'M2'],
+        ['L1', 'RLx2'],
+        ['L2', 'RLy2'],
+      ]),
+      ctl(12, 20, { KRTH: 215 }),
+    );
+    expect(a.overCurrent).toBe(false);
   });
 
   it('blows the fuse if the load pot at its minimum is put straight across the supply', () => {

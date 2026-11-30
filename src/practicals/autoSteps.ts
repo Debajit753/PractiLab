@@ -109,9 +109,12 @@ const THEVENIN: AutoAction[][] = [
   testRth,
   [
     unplug('inP', 'inN', 'outP', 'outN', 'A', 'B', 'Ap', 'An', 'Vp', 'Vn', 'L1', 'L2'),
-    add(['Vp', 'VTHp'], ['Vn', 'VTHn']),
-    { do: 'seek', knob: 'KVTH', meter: 'VM', target: (rows) => rows.find((r) => r.Vth != null)?.Vth as number },
+    add(['Vp', 'outP'], ['Vn', 'outN']),
+    { do: 'set', mains: true, ranges: { VM: 1 } },
+    { do: 'seek', knob: 'K1', meter: 'VM', target: (rows) => rows.find((r) => r.Vth != null)?.Vth as number },
     rec,
+    unplug('Vp', 'Vn'),
+    add(['outP', 'VTHp'], ['outN', 'VTHn'], ['Vp', 'VTHp'], ['Vn', 'VTHn']),
   ],
   [{ do: 'set', knobs: { KRTH: rthOf } }, add(['Aeq', 'Ap'], ['An', 'M2'], ['L1', 'RLx2'], ['L2', 'RLy2']), rec],
 ];

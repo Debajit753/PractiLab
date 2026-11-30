@@ -63,8 +63,8 @@ export const theveninKit: KitDef = {
     { id: 'RLx', x: 885, y: 470, color: 'yellow', name: 'yellow RL socket next to the − socket (linear circuit)' },
     { id: 'RLy', x: 885, y: RB, color: 'yellow', name: 'yellow RL socket at the bottom (linear circuit, B side)' },
 
-    { id: 'VTHp', x: 980, y: RT, color: 'red', name: 'VTH source +' },
-    { id: 'VTHn', x: 980, y: RB, color: 'black', name: 'VTH source −' },
+    { id: 'VTHp', x: 980, y: RT, color: 'red', name: 'VTH input + (0-12VDC)' },
+    { id: 'VTHn', x: 980, y: RB, color: 'black', name: 'VTH input − (0-12VDC)' },
     { id: 'Aeq', x: 1134, y: RT, color: 'red', name: "equivalent terminal A' (red + socket)" },
     { id: 'M2', x: 1268, y: RT, color: 'black', name: 'black − socket of the mA symbol (equivalent circuit)' },
     { id: 'RLx2', x: 1268, y: 470, color: 'yellow', name: 'yellow RL socket next to the − socket (equivalent circuit)' },
@@ -189,13 +189,9 @@ export const theveninKit: KitDef = {
   knobs: [
     { id: 'K1', x: 195, y: 659, max: TH.VMAX, label: ['VOLTAGE CONTROL', `0-${TH.VMAX}V DC`] },
     { id: 'KRL', x: 668, y: 232, max: TH.RL_MAX, step: 5, initial: 200, label: [], name: 'Load RL' },
-    { id: 'KVTH', x: 1070, y: 650, max: TH.VMAX, label: ['SET VTH'], name: 'Set VTH' },
-    { id: 'KRTH', x: 1190, y: 650, max: TH.RTH_MAX, step: 5, initial: 500, label: ['RTH'], readout: 'Ω' },
+    { id: 'KRTH', x: 1130, y: 650, max: TH.RTH_MAX, step: 5, initial: 500, label: ['RTH'], readout: 'Ω' },
   ],
-  supplies: [
-    { id: 'S1', plus: 'outP', minus: 'outN', knobs: ['K1'], maxV: TH.VMAX, rint: 0.05 },
-    { id: 'S2', plus: 'VTHp', minus: 'VTHn', knobs: ['KVTH'], maxV: TH.VMAX, rint: 0.05 },
-  ],
+  supplies: [{ id: 'S1', plus: 'outP', minus: 'outN', knobs: ['K1'], maxV: TH.VMAX, rint: 0.05 }],
   fuseA: 0.2,
   mains: { led: [780, 420], toggle: [653, 420] },
   voltageMeasurements: [
@@ -216,7 +212,9 @@ export const theveninKit: KitDef = {
       pair: ['outP', 'outN'],
       when: (q) => testing(q) && q.bridged('outP', 'A'),
     },
+    // The equivalent circuit has no source of its own: DC OUTPUT is set to Vth and fed to the VTH sockets.
     { key: 'Veq', label: 'VTH source setting', pair: ['VTHp', 'VTHn'] },
+    { key: 'Veq', label: 'VTH source setting', pair: ['outP', 'outN'], when: (q) => !powered(q) && !testing(q) },
     { key: 'VLe', label: 'load voltage on the equivalent circuit', pair: ['Aeq', 'Beq'], when: (q) => loadOn(q, 'Aeq', 'Beq') },
     { key: 'VLe', label: 'load voltage on the equivalent circuit', pair: ['L1', 'L2'], when: (q) => loadOn(q, 'Aeq', 'Beq') },
   ],

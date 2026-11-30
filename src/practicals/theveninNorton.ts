@@ -96,9 +96,11 @@ const theveninSteps: StepDef[] = [
     records: ['Vt', 'It'],
   },
   {
-    text: 'Build the Thevenin equivalent: unplug every cord from the given network. Put the voltmeter across VTH + and VTH −, turn SET VTH until it reads your Vth (1.05 V) and record it.',
+    text: 'Build the Thevenin equivalent: unplug every cord from the given network. The equivalent circuit takes its source from the same DC supply: put the voltmeter across DC OUTPUT, switch mains ON and turn VOLTAGE CONTROL until it reads your Vth (1.05 V) and record it. Then connect DC OUTPUT + to VTH + and DC OUTPUT − to VTH − (the 0-12VDC sockets of the equivalent circuit).',
     check: ({ rows }) => has(rows, 'Veq'),
-    hint: ['Vp', 'VTHp', 'Vn', 'VTHn'],
+    hint: ['Vp', 'outP', 'Vn', 'outN', 'outP', 'VTHp', 'outN', 'VTHn'],
+    hintText:
+      'Never connect DC OUTPUT to the VTH sockets while it is still joined to INPUT: that would put one supply across the other.',
     records: ['Veq'],
   },
   {
@@ -142,7 +144,7 @@ const apparatus = [
   { name: 'Load potentiometer RL', spec: `0-${fmtOhms(TH.RL_MAX)} (built in)`, qty: '1' },
   {
     name: "Thevenin's equivalent circuit section",
-    spec: `VTH source 0-${TH.VMAX} V, RTH dial 0-${fmtOhms(TH.RTH_MAX)} (built in)`,
+    spec: `VTH input 0-${TH.VMAX} V DC (fed from DC OUTPUT), RTH dial 0-${fmtOhms(TH.RTH_MAX)} (built in)`,
     qty: '1',
   },
   { name: 'Digital voltmeter', spec: '0-12 V', qty: '1' },
@@ -215,7 +217,7 @@ export const thevenin: PracticalDef = {
     {
       heading: 'Checking with the equivalent circuit',
       body: [
-        "The trainer has a separate Thevenin's equivalent circuit: an adjustable source VTH in series with a variable resistor RTH, brought out to terminals A' (red) and B' (the VTH − socket).",
+        "The trainer has a separate Thevenin's equivalent circuit: a 0-12VDC input VTH (you feed it from the DC OUTPUT, set to Vth) in series with a variable resistor RTH, brought out to terminals A' (red) and B' (the VTH − socket).",
         "Set VTH to the measured Vth and RTH to the measured Rth, then connect the same load RL to A'-B'. If the theorem holds, the load current IL' equals the current IL that the original network gave.",
       ],
     },
