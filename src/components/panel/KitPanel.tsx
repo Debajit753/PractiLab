@@ -186,7 +186,7 @@ export function KitPanel(p: Props) {
             fill="none"
             stroke="#6b6b6b"
             strokeWidth={2}
-            strokeDasharray="10 7"
+            strokeDasharray={b.solid ? undefined : '10 7'}
           />
           {b.label && (
             <text
@@ -203,6 +203,26 @@ export function KitPanel(p: Props) {
           )}
         </g>
       ))}
+      {(kit.zigzags ?? []).map((z, i) => {
+        const mx = (z.from[0] + z.to[0]) / 2;
+        const my = (z.from[1] + z.to[1]) / 2;
+        return (
+          <g key={`zz${i}`}>
+            <ResistorZigzag from={z.from} to={z.to} />
+            {z.arrow && (
+              <line
+                x1={mx - 26}
+                y1={my + 20}
+                x2={mx + 22}
+                y2={my - 18}
+                stroke="#1c1c1c"
+                strokeWidth={2.4}
+                markerEnd="url(#arrowHead)"
+              />
+            )}
+          </g>
+        );
+      })}
       {kit.resistors.map((r) => (
         <ResistorZigzag key={r.id} from={r.from} to={r.to} />
       ))}

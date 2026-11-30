@@ -87,9 +87,9 @@ export const kclKvl: PracticalDef = {
     },
     {
       part: 'kcl',
-      text: 'Close both branches: put a cord across each dashed gap between the yellow sockets and between the blue sockets.',
-      check: ({ an }) => an.bridged('Y1', 'Y2') && an.bridged('Y3', 'Y4') && an.bridged('B1', 'B2') && an.bridged('B3', 'B4'),
-      hint: ['Y1', 'Y2', 'Y3', 'Y4', 'B1', 'B2', 'B3', 'B4'],
+      text: 'Close both branches: put a cord across the dashed gap at the end of each branch, from the last yellow socket to the red socket.',
+      check: ({ an }) => an.bridged('A2', 'Pa') && an.bridged('B2', 'Pb'),
+      hint: ['A2', 'Pa', 'B2', 'Pb'],
     },
     {
       part: 'kcl',
@@ -106,20 +106,20 @@ export const kclKvl: PracticalDef = {
     },
     {
       part: 'kcl',
-      text: 'Move the milliammeter into branch A in place of one yellow cord, and put a cord across the (mA) symbol. Record I1.',
+      text: 'Move the milliammeter into branch A: take off the cord at the end of branch A, put mA + on its last yellow socket and mA − on the red socket, and put a cord across the (mA) symbol. Record I1.',
       check: ({ rows }) => recordedAnywhere(rows, 'I1'),
       records: ['I1'],
-      hint: ['Y1', 'Y2', 'Mp', 'Mn'],
+      hint: ['A2', 'Pa', 'Mp', 'Mn'],
       noCords: true,
       hintText:
-        'Remove the Y1 to Y2 cord, wire mA + to the yellow socket after R1 and mA − to the next yellow socket, and link the red and black sockets at the (mA) symbol.',
+        'Remove the cord from the last yellow socket of branch A to its red socket. Wire mA + to that yellow socket and mA − to that red socket, and link the red and black sockets at the (mA) symbol.',
     },
     {
       part: 'kcl',
       text: 'Move the milliammeter into branch B in the same way and close branch A again. Record I2.',
       check: ({ rows }) => recordedAnywhere(rows, 'I2'),
       records: ['I2'],
-      hint: ['B1', 'B2'],
+      hint: ['B2', 'Pb'],
       noCords: true,
     },
     {
@@ -138,14 +138,9 @@ export const kclKvl: PracticalDef = {
     },
     {
       part: 'kvl',
-      text: 'Close both branches with a cord across every dashed gap, and put a cord across the (mA) symbol in place of the milliammeter (it is not needed for KVL).',
-      check: ({ an }) =>
-        an.bridged('Y1', 'Y2') &&
-        an.bridged('Y3', 'Y4') &&
-        an.bridged('B1', 'B2') &&
-        an.bridged('B3', 'B4') &&
-        an.bridged('Mp', 'Mn'),
-      hint: ['Y1', 'Y2', 'Y3', 'Y4', 'B1', 'B2', 'B3', 'B4', 'Mp', 'Mn'],
+      text: 'Close both branches with a cord across the dashed gap at the end of each, and put a cord across the (mA) symbol in place of the milliammeter (it is not needed for KVL).',
+      check: ({ an }) => an.bridged('A2', 'Pa') && an.bridged('B2', 'Pb') && an.bridged('Mp', 'Mn'),
+      hint: ['A2', 'Pa', 'B2', 'Pb', 'Mp', 'Mn'],
     },
     {
       part: 'kvl',
@@ -156,23 +151,23 @@ export const kclKvl: PracticalDef = {
     },
     {
       part: 'kvl',
-      text: 'Loop 1: move the voltmeter across R1, then across R2 (+ on the side nearer the supply +). Record VR1 and VR2.',
+      text: 'Loop 1: move the voltmeter across R1 (first and middle yellow sockets of branch A), then across R2 (middle and last). Record VR1 and VR2.',
       check: ({ rows }) => recordedAnywhere(rows, 'VR1') && recordedAnywhere(rows, 'VR2'),
       records: ['VR1', 'VR2'],
       noCords: true,
-      hint: ['J1', 'Y1', 'Y2', 'Y3'],
+      hint: ['A0', 'A1', 'A2'],
       hintText:
-        'For R1, put V + on the red junction and V − on the yellow socket after R1. For R2, use the two yellow sockets either side of R2.',
+        'For R1, put V + on the first yellow socket of branch A and V − on the middle one. For R2, use the middle and last sockets.',
     },
     {
       part: 'kvl',
-      text: 'Loop 2: move the voltmeter across R3, then across R4. Record VR3 and VR4.',
+      text: 'Loop 2: move the voltmeter across R3, then across R4, the same way on branch B. Record VR3 and VR4.',
       check: ({ rows }) => recordedAnywhere(rows, 'VR3') && recordedAnywhere(rows, 'VR4'),
       records: ['VR3', 'VR4'],
       noCords: true,
-      hint: ['J1', 'B1', 'B2', 'B3'],
+      hint: ['B0', 'B1', 'B2'],
       hintText:
-        'For R3, put V + on the red junction and V − on the blue socket after R3. For R4, use the two blue sockets either side of R4.',
+        'For R3, put V + on the first yellow socket of branch B and V − on the middle one. For R4, use the middle and last sockets.',
     },
     {
       part: 'kvl',

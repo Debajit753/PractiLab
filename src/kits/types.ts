@@ -200,8 +200,10 @@ export interface KitDef {
   /** Start with digital panel meters instead of moving-coil meters. */
   defaultDigital?: boolean;
   pots?: PotDef[];
-  /** Dashed outline boxes with a caption, e.g. an "equivalent circuit" section. */
-  boxes?: { x: number; y: number; w: number; h: number; label?: string }[];
+  /** Outline boxes with a caption, e.g. the load resistor section. Dashed unless `solid`. */
+  boxes?: { x: number; y: number; w: number; h: number; label?: string; solid?: boolean }[];
+  /** Printed resistor symbols that are not part of the circuit (e.g. the "RL" mark where a load goes). */
+  zigzags?: { from: Pt; to: Pt; arrow?: boolean }[];
   /** The whole kit shares one fuse, in amps. */
   fuseA: number;
   mains: { led: Pt; toggle: Pt };

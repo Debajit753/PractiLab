@@ -26,6 +26,12 @@ const rth = (r: Row, rows: Row[]) => {
   return vt != null && it ? (vt / it) * 1000 : null;
 };
 
+/** The cords that put the load RL through the milliammeter, in words. */
+const LOAD_CORDS =
+  'mA + to the red + socket and mA − to the black − socket of the (mA) symbol, then the LOAD RESISTOR top socket to the yellow RL socket beside the − socket and its bottom socket to the yellow RL socket at the bottom (the B side).';
+/** Supply voltage that gives Vth = 1.05 V, as in the lab record. */
+const VS_REC = (1.05 * (TH.R1 + TH.R2)) / TH.R2;
+
 const networkSteps: StepDef[] = [
   {
     text: 'Connect DC OUTPUT + to INPUT + and DC OUTPUT − to INPUT − with patch cords.',
@@ -33,19 +39,19 @@ const networkSteps: StepDef[] = [
     hint: ['outP', 'inP', 'outN', 'inN'],
   },
   {
-    text: 'Put the voltmeter across INPUT + and INPUT − and switch it to its 20 V range. Switch mains ON, turn SET VOLTS to about 10 V and record Vs.',
+    text: 'Put the voltmeter across INPUT + and INPUT − and switch it to its 12 V range. Switch mains ON, turn SET VOLTS to about 10 V and record Vs.',
     check: ({ rows }) => has(rows, 'Vs'),
     hint: ['Vp', 'inP', 'Vn', 'inN'],
   },
   {
-    text: 'Connect the load RL through the milliammeter: terminal A to mA +, mA − to the left RL socket, and the right RL socket to terminal B. Move the voltmeter across A-B and record IL and VL. RL is worked out for you as VL / IL.',
+    text: `Connect the load RL through the milliammeter: ${LOAD_CORDS} Move the voltmeter across A-B and record IL and VL. RL is worked out for you as VL / IL.`,
     check: ({ rows }) => rows.some((r) => r.IL != null && r.VL != null),
-    hint: ['A', 'Ap', 'An', 'L1', 'L2', 'B', 'Vp', 'A', 'Vn', 'B'],
+    hint: ['Ap', 'P1', 'An', 'M1', 'L1', 'RLx', 'L2', 'RLy', 'Vp', 'A', 'Vn', 'B'],
   },
 ];
 
 const rthStep = (name: 'Rth' | 'RN'): StepDef => ({
-  text: `Find ${name}: remove the cords from INPUT and short INPUT + to INPUT − (this replaces the source by its internal resistance). Feed A-B from the supply: DC OUTPUT + to mA +, mA − to A, DC OUTPUT − to B. Voltmeter across A-B. Set about 2 V (keep It under 20 mA) and record Vt and It.`,
+  text: `Find ${name}: remove the cords from INPUT and short INPUT + to INPUT − (this replaces the source by its internal resistance). Feed A-B from the supply: DC OUTPUT + to mA +, mA − to A, DC OUTPUT − to B. Voltmeter across A-B. Set about 2 V (keep It under 30 mA) and record Vt and It.`,
   check: ({ rows }) => has(rows, 'Vt') && has(rows, 'It'),
   hint: ['inP', 'inN', 'outP', 'Ap', 'An', 'A', 'outN', 'B', 'Vp', 'A', 'Vn', 'B'],
   hintText:
@@ -64,16 +70,16 @@ const networkIL = (r: Row, rows: Row[]) => {
 const theveninSteps: StepDef[] = [
   networkSteps[0],
   {
-    text: 'Put the voltmeter across A and B (no load) on its 2 V range. Switch mains ON and turn SET VOLTS until the voltmeter reads Vth = 1.05 V (as in the lab record; about 5.16 V on the supply). Record Vth.',
+    text: `Put the voltmeter across A and B (no load) on its 2 V range. Switch mains ON and turn SET VOLTS until the voltmeter reads Vth = 1.05 V (as in the lab record; about ${VS_REC.toFixed(2)} V on the supply). Record Vth.`,
     check: ({ rows }) => has(rows, 'Vth'),
     hint: ['Vp', 'A', 'Vn', 'B'],
     hintText: 'Hold Shift with the arrow keys or scroll wheel for fine steps of the knob.',
     records: ['Vth'],
   },
   {
-    text: 'Leave SET VOLTS where it is. Connect the load RL through the milliammeter: A to mA +, mA − to the left RL socket, the right RL socket to B. Keep the voltmeter across A-B. Turn the RL knob until IL = 2.5 mA and record IL and VL.',
+    text: `Leave SET VOLTS where it is. Connect the load RL through the milliammeter: ${LOAD_CORDS} Keep the voltmeter across A-B. Turn the RL knob until IL = 2.5 mA and record IL and VL.`,
     check: ({ rows }) => rows.some((r) => r.IL != null && r.VL != null),
-    hint: ['A', 'Ap', 'An', 'L1', 'L2', 'B'],
+    hint: ['Ap', 'P1', 'An', 'M1', 'L1', 'RLx', 'L2', 'RLy'],
     records: ['IL', 'VL'],
   },
   {
@@ -86,7 +92,7 @@ const theveninSteps: StepDef[] = [
     check: ({ rows }) => has(rows, 'Vt') && has(rows, 'It'),
     hint: ['inP', 'inN', 'outP', 'Ap', 'An', 'A', 'outN', 'B'],
     hintText:
-      'Remove A-mA, RL-B and both DC OUTPUT-INPUT cords. Short INPUT + to INPUT − with one cord. Then DC OUTPUT + → mA +, mA − → A, DC OUTPUT − → B.',
+      'Remove the milliammeter and load cords and both DC OUTPUT-INPUT cords. Short INPUT + to INPUT − with one cord. Then DC OUTPUT + → mA +, mA − → A, DC OUTPUT − → B.',
     records: ['Vt', 'It'],
   },
   {
@@ -96,9 +102,9 @@ const theveninSteps: StepDef[] = [
     records: ['Veq'],
   },
   {
-    text: "Turn the RTH dial to your Rth (Rth = Vt / It, about 215 Ω; see the Observations tab). Do not touch the RL knob. Connect RL to the equivalent: A' to mA +, mA − to the left RL socket, the right RL socket to B'. Record IL'. It is compared with your last network reading (IL = 4.5 mA).",
+    text: "Turn the RTH dial to your Rth (Rth = Vt / It, about 215 Ω; see the Observations tab). Do not touch the RL knob. Connect RL to the equivalent: mA + to A' (the red + socket), mA − to the black − socket of its (mA) symbol, the LOAD RESISTOR top socket to the yellow RL socket beside it and the bottom socket to the yellow RL socket at the B' side. Record IL'. It is compared with your last network reading (IL = 4.5 mA).",
     check: ({ rows }) => has(rows, 'ILe'),
-    hint: ['Aeq', 'Ap', 'An', 'L1', 'L2', 'Beq'],
+    hint: ['Aeq', 'Ap', 'An', 'M2', 'L1', 'RLx2', 'L2', 'RLy2'],
     records: ['ILe', 'VLe'],
   },
 ];
@@ -139,8 +145,8 @@ const apparatus = [
     spec: `VTH source 0-${TH.VMAX} V, RTH dial 0-${fmtOhms(TH.RTH_MAX)} (built in)`,
     qty: '1',
   },
-  { name: 'Digital voltmeter', spec: '0-20 V', qty: '1' },
-  { name: 'Digital milliammeter', spec: '0-20 mA', qty: '1' },
+  { name: 'Digital voltmeter', spec: '0-12 V', qty: '1' },
+  { name: 'Digital milliammeter', spec: '0-30 mA', qty: '1' },
   { name: 'Patch cords', spec: 'Banana to banana', qty: 'As required' },
 ];
 
@@ -209,7 +215,7 @@ export const thevenin: PracticalDef = {
     {
       heading: 'Checking with the equivalent circuit',
       body: [
-        "The trainer has a separate Thevenin's equivalent circuit: an adjustable source VTH in series with a variable resistor RTH, brought out to terminals A' and B'.",
+        "The trainer has a separate Thevenin's equivalent circuit: an adjustable source VTH in series with a variable resistor RTH, brought out to terminals A' (red) and B' (the VTH − socket).",
         "Set VTH to the measured Vth and RTH to the measured Rth, then connect the same load RL to A'-B'. If the theorem holds, the load current IL' equals the current IL that the original network gave.",
       ],
     },

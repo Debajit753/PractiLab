@@ -9,6 +9,8 @@ const ctl = (v: number, rl = 1000, extra: Record<string, number> = {}): KitContr
   const d = defaultControls(theveninKit);
   return { ...d, mains: true, knobs: { ...d.knobs, K1: v, KRL: rl, ...extra } };
 };
+/** Supply voltage that gives Vth = 1.05 V (R2 / (R1 + R2) = 0.2308). */
+const VS_REC = 4.55;
 const feed: [string, string][] = [
   ['outP', 'inP'],
   ['outN', 'inN'],
@@ -23,7 +25,7 @@ describe("Thevenin's trainer (college layout)", () => {
   });
 
   it('reproduces the college lab record: Vth 1.05 V, Rth about 215 Ω, RL for IL = 2.5 to 4.5 mA', () => {
-    const t = theveninTheory(5.162);
+    const t = theveninTheory(VS_REC);
     expect(Math.abs(t.vth - 1.05)).toBeLessThan(0.005);
     expect(Math.abs(t.rth - 215)).toBeLessThan(1);
     // RL that gives each IL in the record (record: 205, 138, 85, 47.5, 18.3 Ω)
@@ -38,7 +40,7 @@ describe("Thevenin's trainer (college layout)", () => {
       const sim = t.vth / (il / 1000) - t.rth;
       expect(Math.abs(sim - rl)).toBeLessThan(5);
       // and the kit itself gives that IL with that RL
-      const a = analyze(theveninKit, wiresFrom(theveninKit.solution), ctl(5.162, sim));
+      const a = analyze(theveninKit, wiresFrom(theveninKit.solution), ctl(VS_REC, sim));
       expect(Math.abs(a.readings.AM.si * 1000 - il)).toBeLessThan(0.02);
     }
   });
@@ -83,8 +85,9 @@ describe("Thevenin's trainer (college layout)", () => {
     const net = analyze(theveninKit, wiresFrom(theveninKit.solution), ctl(10, 1500));
     const eqWires: [string, string][] = [
       ['Aeq', 'Ap'],
-      ['An', 'L1'],
-      ['L2', 'Beq'],
+      ['An', 'M2'],
+      ['L1', 'RLx2'],
+      ['L2', 'RLy2'],
       ['Vp', 'VTHp'],
       ['Vn', 'VTHn'],
     ];
@@ -96,8 +99,8 @@ describe("Thevenin's trainer (college layout)", () => {
   });
 
   it('does not identify any reading while RL joins the network to the equivalent circuit', () => {
-    const joined: [string, string][] = [...theveninKit.solution, ['Aeq', 'Ap'], ['L2', 'Beq']];
-    const a = analyze(theveninKit, wiresFrom(joined), ctl(5.16, 17, { KVTH: 1.05, KRTH: 215 }));
+    const joined: [string, string][] = [...theveninKit.solution, ['Aeq', 'Ap'], ['L2', 'RLy2']];
+    const a = analyze(theveninKit, wiresFrom(joined), ctl(VS_REC, 17, { KVTH: 1.05, KRTH: 215 }));
     expect(a.readings.AM.measurement).toBeNull();
     expect(a.readings.VM.measurement).toBeNull();
   });

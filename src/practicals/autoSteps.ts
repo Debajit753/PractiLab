@@ -13,28 +13,26 @@ const unplug = (...sockets: string[]): AutoAction => ({ do: 'unplug', sockets })
 
 // ---------- KCL and KVL ----------
 
+const kclGaps: [string, string][] = [
+  ['A2', 'Pa'],
+  ['B2', 'Pb'],
+];
 const kclMeterInBranchA: AutoAction[] = [
-  remove(['Y1', 'Y2']),
+  remove(['A2', 'Pa']),
   unplug('Ap', 'An'),
-  add(['Mp', 'Mn'], ['Ap', 'Y1'], ['An', 'Y2']),
+  add(['Mp', 'Mn'], ['Ap', 'A2'], ['An', 'Pa']),
   rec,
 ];
 const kclMeterInBranchB: AutoAction[] = [
-  add(['Y1', 'Y2']),
-  remove(['B1', 'B2']),
+  add(['A2', 'Pa']),
+  remove(['B2', 'Pb']),
   unplug('Ap', 'An'),
-  add(['Ap', 'B1'], ['An', 'B2']),
+  add(['Mp', 'Mn'], ['Ap', 'B2'], ['An', 'Pb']),
   rec,
 ];
-const kclGaps: [string, string][] = [
-  ['Y1', 'Y2'],
-  ['Y3', 'Y4'],
-  ['B1', 'B2'],
-  ['B3', 'B4'],
-];
 const voltmeterAcross = (a: string, b: string): AutoAction[] => [unplug('Vp', 'Vn'), add(['Vp', a], ['Vn', b]), rec];
-const kvlLoop1 = [...voltmeterAcross('J1', 'Y1'), ...voltmeterAcross('Y2', 'Y3')];
-const kvlLoop2 = [...voltmeterAcross('J1', 'B1'), ...voltmeterAcross('B2', 'B3')];
+const kvlLoop1 = [...voltmeterAcross('A0', 'A1'), ...voltmeterAcross('A1', 'A2')];
+const kvlLoop2 = [...voltmeterAcross('B0', 'B1'), ...voltmeterAcross('B1', 'B2')];
 
 /** A full KCL set (Vs, I, I1, I2) at one supply voltage, in a new row. */
 const kclFullSet = (volts: number): AutoAction[] => [
@@ -82,10 +80,17 @@ const rthOf = (rows: Parameters<typeof pick>[1]) => {
   const it = rows.find((r) => r.It != null)?.It as number;
   return (vt / it) * 1000;
 };
+/** The load RL through the milliammeter (given network). */
+const loadOnNetwork: [string, string][] = [
+  ['Ap', 'P1'],
+  ['An', 'M1'],
+  ['L1', 'RLx'],
+  ['L2', 'RLy'],
+];
 /** Short the input and drive A-B from the supply through the milliammeter (Rth / RN test). */
 const testRth: AutoAction[] = [
   { do: 'set', mains: false, knobs: { K1: 0 } },
-  remove(['A', 'Ap'], ['L2', 'B'], ['outP', 'inP'], ['outN', 'inN'], ['Ap', 'A'], ['An', 'B']),
+  unplug('Ap', 'An', 'L1', 'L2', 'outP', 'outN'),
   add(['inP', 'inN'], ['outP', 'Ap'], ['An', 'A'], ['outN', 'B'], ['Vp', 'A'], ['Vn', 'B']),
   { do: 'set', mains: true, knobs: { K1: 1.5 }, ranges: { VM: 0 } },
   rec,
@@ -99,16 +104,16 @@ const THEVENIN: AutoAction[][] = [
     { do: 'seek', knob: 'K1', meter: 'VM', target: 1.05 },
     rec,
   ],
-  [add(['A', 'Ap'], ['An', 'L1'], ['L2', 'B']), { do: 'seek', knob: 'KRL', meter: 'AM', target: 2.5e-3 }, rec],
+  [add(...loadOnNetwork), { do: 'seek', knob: 'KRL', meter: 'AM', target: 2.5e-3 }, rec],
   [3, 3.5, 4, 4.5].flatMap((ma): AutoAction[] => [{ do: 'seek', knob: 'KRL', meter: 'AM', target: ma / 1000 }, rec]),
   testRth,
   [
-    unplug('inP', 'inN', 'outP', 'outN', 'A', 'B', 'Ap', 'An', 'Vp', 'Vn'),
+    unplug('inP', 'inN', 'outP', 'outN', 'A', 'B', 'Ap', 'An', 'Vp', 'Vn', 'L1', 'L2'),
     add(['Vp', 'VTHp'], ['Vn', 'VTHn']),
     { do: 'seek', knob: 'KVTH', meter: 'VM', target: (rows) => rows.find((r) => r.Vth != null)?.Vth as number },
     rec,
   ],
-  [{ do: 'set', knobs: { KRTH: rthOf } }, add(['Aeq', 'Ap'], ['An', 'L1'], ['L2', 'Beq']), rec],
+  [{ do: 'set', knobs: { KRTH: rthOf } }, add(['Aeq', 'Ap'], ['An', 'M2'], ['L1', 'RLx2'], ['L2', 'RLy2']), rec],
 ];
 
 const NORTON: AutoAction[][] = [
@@ -116,15 +121,15 @@ const NORTON: AutoAction[][] = [
   [add(['Vp', 'inP'], ['Vn', 'inN']), { do: 'set', mains: true, knobs: { K1: 10 }, ranges: { VM: 1 } }, rec],
   [
     unplug('Vp', 'Vn'),
-    add(['A', 'Ap'], ['An', 'L1'], ['L2', 'B'], ['Vp', 'A'], ['Vn', 'B']),
+    add(...loadOnNetwork, ['Vp', 'A'], ['Vn', 'B']),
     { do: 'set', knobs: { KRL: 200 }, ranges: { VM: 0 } },
     rec,
   ],
-  [remove(['An', 'L1'], ['L2', 'B']), add(['Ap', 'A'], ['An', 'B']), rec],
+  [unplug('Ap', 'An', 'L1', 'L2'), add(['Ap', 'A'], ['An', 'B']), rec],
   testRth,
   [
-    remove(['inP', 'inN'], ['outP', 'Ap'], ['An', 'A'], ['outN', 'B']),
-    add(['outP', 'inP'], ['outN', 'inN'], ['A', 'Ap'], ['An', 'L1'], ['L2', 'B']),
+    unplug('inP', 'inN', 'outP', 'outN', 'Ap', 'An', 'L1', 'L2'),
+    add(['outP', 'inP'], ['outN', 'inN'], ...loadOnNetwork),
     { do: 'set', knobs: { K1: 10 } },
     ...[100, 300, 500].flatMap((rl): AutoAction[] => [{ do: 'row', row: 'empty' }, { do: 'set', knobs: { KRL: rl } }, rec]),
   ],
